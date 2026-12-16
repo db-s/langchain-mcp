@@ -1,7 +1,9 @@
 import asyncio
 import os
+import xxsubtype
 
 from dotenv import load_dotenv
+from langchain_core.messages import HumanMessage
 
 load_dotenv()
 
@@ -21,7 +23,16 @@ stdio_server_params = StdioServerParameters(
 
 
 async def main():
-    print("Hello from langchain-mcp!")
+    async with stdio_client(stdio_server_params) as (read, write):
+        async with ClientSession(read_stream=read, write_stream=write) as session:
+            await session.initialize()
+            print("Session initialized")
+            # tools = await session.list_tools()
+            tools = await load_mcp_tools(session)
+
+            agent = create_agent(llm, tools)
+            result = await agent.ainvoke({"messages": [HumanMessage("what is 2 + 2?")]})
+            print(result["messages"][-1].content)
 
 
 if __name__ == "__main__":
