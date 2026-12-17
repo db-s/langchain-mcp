@@ -31,7 +31,7 @@ async def main():
             tools = await load_mcp_tools(session)
 
             agent = create_agent(llm, tools)
-            result = await agent.ainvoke({"messages": [HumanMessage("what is 2 + 2?")]})
+            result = await agent.ainvoke({"messages": [HumanMessage("what is 2 + 2 * 12 and (2 + 2) * 12?")]})
             print(result["messages"][-1].content)
 
 
